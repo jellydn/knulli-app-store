@@ -202,6 +202,65 @@ exec python3 "$APPDIR/main.py" > "$APPDIR/grainbrick.log" 2>&1
 	}
 }
 
+func TestTwillStudioLifecycleKeepsSongsAndManualInstall(t *testing.T) {
+	pkg, err := manifest.Load("../../catalogue/packages/io.github.liminalkid.twillstudio.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The launcher is not run: the real one writes CPU governor sysfs files.
+	files := map[string]string{
+		"Twill Studio.sh":                  "#!/bin/bash\ncd \"$(dirname \"$0\")/twill\" || exit 1\n",
+		"twill/twill.aarch64":              "application, never executed",
+		"twill/README.txt":                 "readme",
+		"twill/licenses/LICENSE.twill.txt": "GPL-3.0",
+	}
+	asset := zipBytes(t, files)
+	server := serveAsset(t, asset)
+	defer server.Close()
+	pkg.Release = testPackage(pkg.Release.URL, asset, pkg.Version).Release
+	detected := testPlatform()
+	detected.Dependencies = append(detected.Dependencies, "libm")
+	root := t.TempDir()
+	manager := Manager{Root: root, Client: rewriteClient(t, server)}.WithPlatform(detected)
+	base := "userdata/roms/ports/TwillStudio/"
+	writeRootFile(t, root, "userdata/roms/ports/twill/projects/manual.twill", "manual installation song")
+	if _, err := manager.Apply(context.Background(), OpInstall, pkg); err != nil {
+		t.Fatal(err)
+	}
+	assertContains(t, root, "userdata/roms/ports/gamelist.xml", "./TwillStudio/Twill Studio.sh")
+	userData := map[string]string{
+		"twill/log.txt":                  "last run",
+		"twill/projects/autosave.twill":  "my song",
+		"twill/samples/kick.wav":         "my sample",
+		"twill/renders/song/stem-01.wav": "my render",
+	}
+	for file, body := range userData {
+		writeRootFile(t, root, base+file, body)
+	}
+	writeRootFile(t, root, base+"twill/twill.aarch64", "damaged code")
+	if _, err := manager.Apply(context.Background(), OpRepair, pkg); err != nil {
+		t.Fatal(err)
+	}
+	assertRootFile(t, root, base+"twill/twill.aarch64", files["twill/twill.aarch64"])
+	if status, err := manager.Status(pkg.ID); err != nil || !status.Healthy {
+		t.Fatalf("repaired app is not healthy: %#v, %v", status, err)
+	}
+	if _, err := manager.Uninstall(context.Background(), pkg.ID); err != nil {
+		t.Fatal(err)
+	}
+	for file := range files {
+		assertMissing(t, root, base+file)
+	}
+	for file, body := range userData {
+		assertRootFile(t, root, base+file, body)
+	}
+	assertRootFile(t, root, "userdata/roms/ports/twill/projects/manual.twill", "manual installation song")
+	data, err := os.ReadFile(filepath.Join(root, "userdata/roms/ports/gamelist.xml"))
+	if err != nil || bytes.Contains(data, []byte("./TwillStudio/Twill Studio.sh")) {
+		t.Fatalf("removed menu entry remains: %s, %v", data, err)
+	}
+}
+
 func TestPokeDaisyLifecycleKeepsRomsSavesAndSettings(t *testing.T) {
 	pkg, err := manifest.Load("../../catalogue/packages/com.pokedaisy.pokedaisy.json")
 	if err != nil {

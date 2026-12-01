@@ -1,0 +1,78 @@
+{
+  "schema": "org.knulli.app-store/package-manifest/v1",
+  "id": "io.github.liminalkid.twillstudio",
+  "name": "Twill Studio",
+  "version": "0.7.2",
+  "type": "utility",
+  "summary": "Piano-roll groovebox for making music with a D-pad handheld.",
+  "repository": "https://github.com/LiminalKid/TwillStudio",
+  "license": "GPL-3.0-or-later",
+  "review": {
+    "status": "experimental",
+    "notes": [
+      "Review on 2026-11-26 downloaded the stable v0.7.2 KNULLI asset TwillStudio-KNULLI.zip: 2206170 bytes, SHA-256 24bcc4e6675f9479ae5de1a6b6e4a2571c14a74eabc63e010a765fd7ed903f71, matching the GitHub API asset digest. No separate publisher checksum exists, and GitHub does not mark the release immutable. No launcher or application code was executed.",
+      "On 2026-11-26 the owner authorized upstream-managed experimental installation with a missing-publisher-checksum warning. The Store verifies the pinned GitHub-digest bytes and extracts the original ZIP without running a script. Runtime writes, CPU governor and battery-saver changes, and manual upstream updates are not sandboxed or Store-verified. Close Twill Studio before every Store operation; Repair restores pinned code only.",
+      "The ZIP has 12 regular files (5040232 bytes) and 2 directories: launcher 'Twill Studio.sh' and twill/ with the AArch64 binary twill.aarch64, README.txt and licenses/. ZIP CRC checks passed. No links, absolute paths, traversal, duplicates or special entries.",
+      "The launcher finds twill/ from its own directory, so a private /userdata/roms/ports/TwillStudio destination needs no patch and stays one directory below Ports for menu scanning. It must not claim /userdata/roms/ports/twill, which manual and PortMaster installations share. The binary needs only libSDL2-2.0, libm, libc, libpthread and libdl, with glibc symbols up to GLIBC_2.27. No socket, exec or downloader symbols were found, and no updater exists.",
+      "Runtime writes outside Store control: twill/log.txt, twill/projects (autosave.twill included), twill/samples and twill/renders; scaling_governor sysfs files set to performance and restored on exit; /var/run/battery-saver/twill.pause; and a /tmp/twill.aarch64 copy when the card loses the executable bit. It reads /userdata/system/configs/emulationstation/es_input.cfg. Preserve log.txt, projects, samples and renders. No shared hook or service registration was found.",
+      "Store writes stay in /userdata/roms/ports/TwillStudio and the Ports gamelist. The private directory keeps the launcher one level below Ports and never claims /userdata/roms/ports/twill, so a separate manual or PortMaster installation stays untouched. Songs, samples, renders and log.txt are preserved through Repair, update and removal; a later installation uses Manage existing then Repair. Fixture validation on 2026-11-26 installed the actual pinned ZIP through installer.Manager: executable modes, health, damaged-binary Repair and removal keeping a song all passed; that temporary probe was removed. The retained offline regression checks the menu entry, Repair, preserved songs, samples, renders and log, and an untouched manual install at ports/twill. No Twill code or device runtime was executed."
+    ],
+    "evidence": [
+      {
+        "kind": "owner-authorization",
+        "url": "https://ampcode.com/threads/T-01a21572-3f35-7728-99c4-cd298d37815d",
+        "note": "Owner explicitly authorized upstream-managed experimental installation relying on the GitHub release digest on 2026-11-26. This is risk acceptance, not a device test."
+      },
+      {
+        "kind": "repository",
+        "url": "https://github.com/LiminalKid/TwillStudio"
+      },
+      {
+        "kind": "release-integrity",
+        "url": "https://api.github.com/repos/LiminalKid/TwillStudio/releases/assets/793161594",
+        "note": "Independently downloaded bytes match API size 2206170 and SHA-256 24bcc4e6675f9479ae5de1a6b6e4a2571c14a74eabc63e010a765fd7ed903f71. Tag v0.7.2 points to tag object bf8a06c63d4f9bd071df863f0a96634e2cb79be8. GitHub account/API trust only; no publisher checksum."
+      },
+      {
+        "kind": "license",
+        "url": "https://github.com/LiminalKid/TwillStudio/blob/main/LICENSE",
+        "note": "README states GPL-3.0 or any later version. The ZIP includes the GPL-3.0 text and notices for the factory kit (CC0-1.0), Inter and Barlow Condensed fonts (OFL-1.1), stmlib and eurorack code (MIT), pugixml (MIT), and dr_wav/dr_flac (public domain or MIT-0)."
+      },
+      {
+        "kind": "compatibility-claim",
+        "url": "https://github.com/LiminalKid/TwillStudio/releases/tag/v0.7.2",
+        "note": "Upstream ships a KNULLI-specific ZIP for roms/ports, needs aarch64 and a 640x480 or larger screen, and is developed on a TrimUI Brick Pro running KNULLI. This is an upstream claim, not Store device-test evidence."
+      }
+    ]
+  },
+  "release": {
+    "url": "https://github.com/LiminalKid/TwillStudio/releases/download/v0.7.2/TwillStudio-KNULLI.zip",
+    "sha256": "24bcc4e6675f9479ae5de1a6b6e4a2571c14a74eabc63e010a765fd7ed903f71",
+    "size": 2206170,
+    "installed_size": 5040232,
+    "format": "zip",
+    "immutable": true
+  },
+  "compatibility": {
+    "firmware": "knulli",
+    "architectures": ["aarch64"],
+    "abis": ["linux-aarch64-glibc"],
+    "minimum_glibc": "2.27",
+    "dependencies": ["sdl2", "libc", "libm", "libpthread"]
+  },
+  "install": {
+    "destination": "/userdata/roms/ports/TwillStudio",
+    "launcher": "Twill Studio.sh",
+    "executables": ["Twill Studio.sh", "twill/twill.aarch64"],
+    "upstream_managed": true,
+    "warning": "Experimental. No publisher checksum; GitHub digest only. No Store device test. While running, the app sets the CPU governor to performance and holds off battery-saver muting; both are restored on exit. Runtime writes are not sandboxed. Close Twill Studio before update, Repair or removal. Songs, samples and renders stay after removal; back up your work.",
+    "preserve": ["twill/log.txt", "twill/projects", "twill/samples", "twill/renders"],
+    "menu": {
+      "gamelist": "/userdata/roms/ports/gamelist.xml",
+      "path": "./TwillStudio/Twill Studio.sh",
+      "name": "Twill Studio",
+      "description": "Experimental piano-roll groovebox. Songs, samples and renders are kept in TwillStudio/twill. Quit with Select + Start."
+    },
+    "network": false,
+    "allowed_write_paths": ["/userdata/roms/ports/TwillStudio", "/userdata/roms/ports/gamelist.xml"]
+  }
+}
