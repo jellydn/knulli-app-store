@@ -277,7 +277,9 @@ func (p Package) validateRelease() []string {
 			// External publisher paths have a human-reviewed provenance record.
 			// Do not let that exception bypass GitHub's repository ownership check.
 			if err == nil && u.Scheme == "https" && u.Host != "" && !strings.EqualFold(u.Hostname(), "github.com") && u.User == nil && u.RawQuery == "" && u.Fragment == "" && p.Version != "" {
-				version := regexp.MustCompile(`(?:^|[^0-9])` + regexp.QuoteMeta(p.Version) + `(?:[^0-9]|$)`)
+				// A dot followed by a digit continues the version (1.0.0.1), so it
+				// is not a boundary on either side.
+				version := regexp.MustCompile(`(?:^|[^0-9.]|(?:^|[^0-9])\.)` + regexp.QuoteMeta(p.Version) + `(?:$|[^0-9.]|\.(?:$|[^0-9]))`)
 				pinned = version.MatchString(u.Path)
 			}
 		}

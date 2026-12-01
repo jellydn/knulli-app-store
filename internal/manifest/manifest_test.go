@@ -620,6 +620,18 @@ func TestStoreChecksumExceptionRequiresReviewedExperimentalPackage(t *testing.T)
 			p.Release.URL = "https://publisher.example/Demo-v1.0.01.zip"
 			p.Review.Evidence[0].URL = p.Release.URL
 		}},
+		{name: "numeric version continuation", mutate: func(p *Package) {
+			p.Release.URL = "https://publisher.example/Demo-v1.0.0.1.zip"
+			p.Review.Evidence[0].URL = p.Release.URL
+		}},
+		{name: "numeric version prefix", mutate: func(p *Package) {
+			p.Release.URL = "https://publisher.example/Demo-v2.1.0.0.zip"
+			p.Review.Evidence[0].URL = p.Release.URL
+		}},
+		{name: "version before extension dot", mutate: func(p *Package) {
+			p.Release.URL = "https://publisher.example/v1.0.0/Demo.1.0.0.zip"
+			p.Review.Evidence[0].URL = p.Release.URL
+		}, valid: true},
 		{name: "query", mutate: func(p *Package) { p.Release.URL += "?expires=123"; p.Review.Evidence[0].URL = p.Release.URL }},
 		{name: "fragment", mutate: func(p *Package) { p.Release.URL += "#v1.0.0"; p.Review.Evidence[0].URL = p.Release.URL }},
 		{name: "credentials", mutate: func(p *Package) {
