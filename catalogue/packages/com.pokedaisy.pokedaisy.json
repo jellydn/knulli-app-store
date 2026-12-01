@@ -1,0 +1,81 @@
+{
+  "schema": "org.knulli.app-store/package-manifest/v1",
+  "id": "com.pokedaisy.pokedaisy",
+  "name": "PokeDaisy",
+  "version": "1.6.2.2",
+  "type": "utility",
+  "summary": "Pokemon companion and GB, GBC, GBA and DS emulator frontend with bundled libretro cores.",
+  "repository": "https://gitlab.com/pokedaisy/pokedaisy",
+  "license": "GPL-3.0-only",
+  "review": {
+    "status": "experimental",
+    "notes": [
+      "Review on 2026-12-01 downloaded https://pokedaisy.com/dl/v1.6.2.2/pokedaisy-linux-aarch64.zip (HTTP 302 to https://dl.pokedaisy.com/v1.6.2.2/pokedaisy-linux-aarch64.zip, served immutable, Last-Modified 2026-11-26): 15260047 bytes, SHA-256 885c3c54d01103d4731ee5f8505e3fda111ff8f5d70cf2bf0ce25b7ce304560a. pokedaisy.com, its releases page and the GitLab v1.6.2.2 release (commit fd7fbf65ff1c5f37d4f0dcc3a4e7ec55bb4b285d, no evidences) publish no checksum or digest, so ADR 0014 pins the Store-downloaded bytes. No launcher, binary or core was executed.",
+      "The ZIP has 26 regular files (54532357 bytes) below pokedaisy-linux-aarch64/: launch.sh, pokedaisy-linux, pokedaisy_gba_libretro.so (armGBA), pokedaisy_gbc_libretro.so (mGBA), pokedaisy_ds_libretro.so (DSperate), config.json, icon.png, README.md, SOURCE.txt, LICENSE (GPL-3.0), NOTICE and licenses/. ZIP CRC checks passed. No links, directories, absolute paths, traversal, duplicates or special entries. It is not the PortMaster asset.",
+      "pokedaisy-linux needs libSDL2-2.0, libm, libdl and libc (GLIBC_2.17). The cores need libc, libm, libdl and libpthread with symbols up to GLIBC_2.27; no bundled system libraries, no RPATH. libdl ships with glibc, so the Store gates on libc rather than a separate libdl dependency. Build provenance in SOURCE.txt: fork keeganwhitacre/pokedaisy-brick commit 717f4f49979f4aa5c4c8f4cd64638a0fa935d844, mGBA 26b7884b, armGBA d528d09e, dsperate-lr 801a2dc2; corresponding source is the pokedaisy-1.6.2.2-source.tar.gz beside the release.",
+      "launch.sh resolves its own directory, runs pokedaisy-linux --data on it with POCKET_FULLSCREEN=1 and POCKET_RAW_TRIMUI=1, and rotates launch.log at 1 MiB. Its CPU governor change runs only when /mnt/SDCARD/System/usr/trimui/scripts/cpufreq.sh exists (CrossMix), which Knulli does not have. Without POCKET_ROM_DIRS the game list reads only PokeDaisy/roms, not Knulli's system ROM folders. Exit is QUIT in the host menu (START+SELECT or Menu); there is no gptokeyb hotkey.",
+      "Runtime writes outside Store control, all below the package directory: roms, saves (battery saves, pokedaisy/settings.ini, pokedaisy-backups), states, backups, covers, host.ini, settings.ini, library.txt, library-titles.txt, launch.log and launch.previous.log. Users may add gamecontrollerdb.txt and steamgriddb-key.txt. All are preserved. No shared hook, service or file outside the package directory was found.",
+      "Network: the Linux build has no self-updater and no pokedaisy.com update URL (the release page's auto-update applies to the APK); updates stay manual Store reviews. With a user-supplied steamgriddb-key.txt, the frontend spawns the system curl to fetch covers from www.steamgriddb.com. The GBA core has socket symbols for link features and loopback 127.0.0.1. No ROM download service was found; users supply their own ROMs.",
+      "Store writes stay in /userdata/roms/ports/PokeDaisy and the Ports gamelist. Fixture validation on 2026-12-01 installed the actual pinned ZIP through installer.Manager: strip_components, executable modes, menu entry, health, damaged-binary Repair, same-version update and removal keeping a save all passed. Removal leaves only empty licenses/ directories. The retained offline regression checks the menu entry, Repair and kept ROMs, saves, backups, states, settings and key file. No PokeDaisy code or device runtime was executed.",
+      "Trademark and fan-project risk: PokeDaisy is an unofficial fan project, not affiliated with or endorsed by Nintendo, Game Freak or The Pokemon Company, and uses the Pokemon name. The reviewed archive bundles no ROMs, BIOS dumps or extracted game art (the DS core ships the open freebios replacement). The companion's game data text and names are the publisher's GPL-3.0 code. Users must supply ROMs they are entitled to. A takedown or rename upstream would need a new review."
+    ],
+    "evidence": [
+      {
+        "kind": "owner-authorization",
+        "url": "https://ampcode.com/threads/T-01a22f77-42a8-72bb-8513-9e73507899a5",
+        "note": "On 2026-12-01 the owner approved ADR 0014, extending the store-checksum exception to this reviewed experimental app. This is risk acceptance, not a device test."
+      },
+      {
+        "kind": "repository",
+        "url": "https://gitlab.com/pokedaisy/pokedaisy"
+      },
+      {
+        "kind": "publisher-download",
+        "url": "https://pokedaisy.com/releases/",
+        "note": "Publisher releases page lists pokedaisy-linux-aarch64.zip for v1.6.2.2 (26 Nov 2026) and links /dl/v1.6.2.2/. The GitLab v1.6.2.2 release links the same URL. No checksum is published."
+      },
+      {
+        "kind": "store-checksum",
+        "url": "https://pokedaisy.com/dl/v1.6.2.2/pokedaisy-linux-aarch64.zip",
+        "note": "Store-calculated on 2026-12-01 from an independent download: 15260047 bytes, SHA-256 885c3c54d01103d4731ee5f8505e3fda111ff8f5d70cf2bf0ce25b7ce304560a. Trusts publisher HTTPS at review time; not publisher authentication."
+      },
+      {
+        "kind": "license",
+        "url": "https://gitlab.com/pokedaisy/pokedaisy/-/blob/main/LICENSE",
+        "note": "ZIP ships GPL-3.0 text; README states GPL-3.0 with Lidor Itzhari's attribution. Bundled notices: mGBA and armGBA (MPL-2.0), blip_buf (LGPL-2.1), DSperate (GPL-3.0) with rcheevos, miniz, enet, slirp, freebios, Noto Sans (OFL-1.1) and WenQuanYi notices, inih (BSD), zlib, PixelOperator."
+      }
+    ]
+  },
+  "release": {
+    "url": "https://pokedaisy.com/dl/v1.6.2.2/pokedaisy-linux-aarch64.zip",
+    "sha256": "885c3c54d01103d4731ee5f8505e3fda111ff8f5d70cf2bf0ce25b7ce304560a",
+    "size": 15260047,
+    "installed_size": 54532357,
+    "format": "zip",
+    "immutable": true
+  },
+  "compatibility": {
+    "firmware": "knulli",
+    "architectures": ["aarch64"],
+    "abis": ["linux-aarch64-glibc"],
+    "minimum_glibc": "2.27",
+    "dependencies": ["sdl2", "libc", "libm", "libpthread"]
+  },
+  "install": {
+    "destination": "/userdata/roms/ports/PokeDaisy",
+    "strip_components": 1,
+    "launcher": "launch.sh",
+    "executables": ["launch.sh", "pokedaisy-linux"],
+    "warning": "No publisher checksum; the Store pinned the bytes it downloaded from pokedaisy.com. Experimental, no Store device test. Built for TrimUI; controls may need a gamecontrollerdb.txt. Put your own ROMs in PokeDaisy/roms. Optional SteamGridDB covers use the network. Close PokeDaisy before update, Repair or removal. ROMs, saves and states stay after removal.",
+    "preserve": ["roms", "saves", "states", "backups", "covers", "host.ini", "settings.ini", "library.txt", "library-titles.txt", "launch.log", "launch.previous.log", "gamecontrollerdb.txt", "steamgriddb-key.txt"],
+    "menu": {
+      "gamelist": "/userdata/roms/ports/gamelist.xml",
+      "path": "./PokeDaisy/launch.sh",
+      "name": "PokeDaisy",
+      "description": "Experimental Pokemon companion and emulator. Put your own ROMs in PokeDaisy/roms. Quit from the START+SELECT menu.",
+      "image": "./PokeDaisy/icon.png"
+    },
+    "network": true,
+    "allowed_write_paths": ["/userdata/roms/ports/PokeDaisy", "/userdata/roms/ports/gamelist.xml"]
+  }
+}

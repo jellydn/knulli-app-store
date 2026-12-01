@@ -17,8 +17,8 @@ func TestRepositoryCatalogueBuildsDeterministically(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(first.Packages) != 15 || len(second.Packages) != 15 {
-		t.Fatalf("expected fifteen packages, got %d and %d", len(first.Packages), len(second.Packages))
+	if len(first.Packages) != 16 || len(second.Packages) != 16 {
+		t.Fatalf("expected sixteen packages, got %d and %d", len(first.Packages), len(second.Packages))
 	}
 	// RetSend now uses upstream releases, but its recorded approval remains
 	// the maintainer's decision rather than community or device verification.
@@ -26,6 +26,7 @@ func TestRepositoryCatalogueBuildsDeterministically(t *testing.T) {
 	provenance := map[string]string{
 		"app.romm.grout":                             "community",
 		"com.akouzoukos.apotris":                     "",
+		"com.pokedaisy.pokedaisy":                    "",
 		"io.github.etrnliam.grainbrick":              "",
 		"io.github.freedoom.freedoom":                "",
 		"io.github.garage-collective.dark-and-under": "",
@@ -76,8 +77,8 @@ func TestRepositoryCatalogueBuildsDeterministically(t *testing.T) {
 			}
 		}
 	}
-	if experimental != 15 || verified != 0 {
-		t.Fatalf("expected fifteen experimental packages and no current device-verified release, got %d and %d", experimental, verified)
+	if experimental != 16 || verified != 0 {
+		t.Fatalf("expected sixteen experimental packages and no current device-verified release, got %d and %d", experimental, verified)
 	}
 }
 

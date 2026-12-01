@@ -44,8 +44,8 @@ func TestServiceExposesOnlyReviewedPackagesAsActionable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(items) != 15 {
-		t.Fatalf("expected fifteen catalogue items, got %d", len(items))
+	if len(items) != 16 {
+		t.Fatalf("expected sixteen catalogue items, got %d", len(items))
 	}
 	experimental := 0
 	verified := 0
@@ -66,8 +66,8 @@ func TestServiceExposesOnlyReviewedPackagesAsActionable(t *testing.T) {
 			t.Fatalf("candidate became actionable: %#v", item)
 		}
 	}
-	if experimental != 15 || verified != 0 {
-		t.Fatalf("expected fifteen experimental and no universally verified packages, got %d and %d", experimental, verified)
+	if experimental != 16 || verified != 0 {
+		t.Fatalf("expected sixteen experimental and no universally verified packages, got %d and %d", experimental, verified)
 	}
 }
 

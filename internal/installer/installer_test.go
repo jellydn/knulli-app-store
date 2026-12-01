@@ -202,6 +202,67 @@ exec python3 "$APPDIR/main.py" > "$APPDIR/grainbrick.log" 2>&1
 	}
 }
 
+func TestPokeDaisyLifecycleKeepsRomsSavesAndSettings(t *testing.T) {
+	pkg, err := manifest.Load("../../catalogue/packages/com.pokedaisy.pokedaisy.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The launcher is not run: on CrossMix it rewrites CPU governor sysfs files.
+	files := map[string]string{
+		"pokedaisy-linux-aarch64/launch.sh":                 "#!/bin/sh\ncd \"$(dirname \"$0\")\"\n",
+		"pokedaisy-linux-aarch64/pokedaisy-linux":           "frontend, never executed",
+		"pokedaisy-linux-aarch64/pokedaisy_gba_libretro.so": "core, never loaded",
+		"pokedaisy-linux-aarch64/icon.png":                  "icon",
+		"pokedaisy-linux-aarch64/LICENSE":                   "GPL-3.0",
+	}
+	asset := zipBytes(t, files)
+	server := serveAsset(t, asset)
+	defer server.Close()
+	pkg.Release = testPackage(pkg.Release.URL, asset, pkg.Version).Release
+	detected := testPlatform()
+	detected.Dependencies = append(detected.Dependencies, "libm")
+	root := t.TempDir()
+	manager := Manager{Root: root, Client: rewriteClient(t, server)}.WithPlatform(detected)
+	base := "userdata/roms/ports/PokeDaisy/"
+	if _, err := manager.Apply(context.Background(), OpInstall, pkg); err != nil {
+		t.Fatal(err)
+	}
+	assertContains(t, root, "userdata/roms/ports/gamelist.xml", "./PokeDaisy/launch.sh")
+	userData := map[string]string{
+		"roms/my-hack.gba":                       "user ROM",
+		"saves/my-hack.gba.sav":                  "battery save",
+		"saves/pokedaisy/settings.ini":           "companion settings",
+		"saves/pokedaisy-backups/my-hack.gba.01": "save backup",
+		"states/my-hack.armgba.ss":               "save state",
+		"host.ini":                               "hotkeys",
+		"steamgriddb-key.txt":                    "user key",
+	}
+	for file, body := range userData {
+		writeRootFile(t, root, base+file, body)
+	}
+	writeRootFile(t, root, base+"pokedaisy-linux", "damaged code")
+	if _, err := manager.Apply(context.Background(), OpRepair, pkg); err != nil {
+		t.Fatal(err)
+	}
+	assertRootFile(t, root, base+"pokedaisy-linux", files["pokedaisy-linux-aarch64/pokedaisy-linux"])
+	if status, err := manager.Status(pkg.ID); err != nil || !status.Healthy {
+		t.Fatalf("repaired app is not healthy: %#v, %v", status, err)
+	}
+	if _, err := manager.Uninstall(context.Background(), pkg.ID); err != nil {
+		t.Fatal(err)
+	}
+	for file := range files {
+		assertMissing(t, root, base+strings.TrimPrefix(file, "pokedaisy-linux-aarch64/"))
+	}
+	for file, body := range userData {
+		assertRootFile(t, root, base+file, body)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "userdata/roms/ports/gamelist.xml"))
+	if err != nil || bytes.Contains(data, []byte("./PokeDaisy/launch.sh")) {
+		t.Fatalf("removed menu entry remains: %s, %v", data, err)
+	}
+}
+
 func TestZitchPrivateLauncherAndLifecycleKeepAccountsAndGames(t *testing.T) {
 	pkg, err := manifest.Load("../../catalogue/packages/io.github.itchio.zitch.json")
 	if err != nil {

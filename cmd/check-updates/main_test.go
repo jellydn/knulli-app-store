@@ -51,7 +51,7 @@ func TestWriteReportsWritesBothReportsFromTheLiveCatalogue(t *testing.T) {
 	}
 	for _, item := range report.Packages {
 		want := "no-stable-release"
-		if item.ID == "com.akouzoukos.apotris" {
+		if item.ID == "com.akouzoukos.apotris" || item.ID == "com.pokedaisy.pokedaisy" {
 			want = "manual-source-review"
 		}
 		if item.Status != want {

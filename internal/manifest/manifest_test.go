@@ -601,7 +601,7 @@ func TestImmutableReleaseURLRequiresAPinnedGithubDownloadForTheSameRepository(t 
 	}
 }
 
-func TestStoreChecksumExceptionRequiresReviewedExperimentalGame(t *testing.T) {
+func TestStoreChecksumExceptionRequiresReviewedExperimentalPackage(t *testing.T) {
 	const download = "https://publisher.example/binaries/Demo-v1.0.0GBA.zip"
 	for _, tc := range []struct {
 		name   string
@@ -612,7 +612,7 @@ func TestStoreChecksumExceptionRequiresReviewedExperimentalGame(t *testing.T) {
 		{name: "no review evidence", mutate: func(p *Package) { p.Review.Evidence = nil }},
 		{name: "evidence for different bytes", mutate: func(p *Package) { p.Review.Evidence[0].URL += ".other" }},
 		{name: "no disclosure", mutate: func(p *Package) { p.Install.Warning = "Experimental game." }},
-		{name: "not a game", mutate: func(p *Package) { p.Type = "utility" }},
+		{name: "reviewed app archive", mutate: func(p *Package) { p.Type = "utility" }, valid: true},
 		{name: "promotion", mutate: func(p *Package) { p.Review.Status = "installable" }},
 		{name: "version absent", mutate: func(p *Package) { p.Version = "2.0.0" }},
 		{name: "numeric version suffix", mutate: func(p *Package) {
@@ -620,6 +620,18 @@ func TestStoreChecksumExceptionRequiresReviewedExperimentalGame(t *testing.T) {
 			p.Release.URL = "https://publisher.example/Demo-v1.0.01.zip"
 			p.Review.Evidence[0].URL = p.Release.URL
 		}},
+		{name: "numeric version continuation", mutate: func(p *Package) {
+			p.Release.URL = "https://publisher.example/Demo-v1.0.0.1.zip"
+			p.Review.Evidence[0].URL = p.Release.URL
+		}},
+		{name: "numeric version prefix", mutate: func(p *Package) {
+			p.Release.URL = "https://publisher.example/Demo-v2.1.0.0.zip"
+			p.Review.Evidence[0].URL = p.Release.URL
+		}},
+		{name: "version before extension dot", mutate: func(p *Package) {
+			p.Release.URL = "https://publisher.example/v1.0.0/Demo.1.0.0.zip"
+			p.Review.Evidence[0].URL = p.Release.URL
+		}, valid: true},
 		{name: "query", mutate: func(p *Package) { p.Release.URL += "?expires=123"; p.Review.Evidence[0].URL = p.Release.URL }},
 		{name: "fragment", mutate: func(p *Package) { p.Release.URL += "#v1.0.0"; p.Review.Evidence[0].URL = p.Release.URL }},
 		{name: "credentials", mutate: func(p *Package) {

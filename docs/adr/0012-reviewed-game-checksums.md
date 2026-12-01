@@ -3,6 +3,7 @@
 - Status: accepted by the owner in the [game catalogue thread](https://ampcode.com/threads/T-01a19e8e-05d2-75f5-81dd-46a4794ed7b3).
 - Date: 2026-11-03
 - Supersedes only ADR 0011's publisher-checksum requirement for explicitly reviewed experimental games.
+- Amended by [ADR 0014](0014-reviewed-app-checksums.md), which extends this exception to every experimental package type.
 
 ## Context
 
