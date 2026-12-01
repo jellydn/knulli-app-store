@@ -265,8 +265,8 @@ func (p Package) validateRelease() []string {
 			if evidence.Kind != "store-checksum" {
 				continue
 			}
-			if p.Type != "game" || !p.Experimental() || p.Install == nil || evidence.URL != p.Release.URL || strings.TrimSpace(evidence.Note) == "" || !strings.Contains(strings.ToLower(p.Install.Warning), "no publisher checksum") {
-				problems = append(problems, "store-checksum evidence requires an experimental game, the exact release URL, review notes and a no publisher checksum warning")
+			if !p.Experimental() || p.Install == nil || evidence.URL != p.Release.URL || strings.TrimSpace(evidence.Note) == "" || !strings.Contains(strings.ToLower(p.Install.Warning), "no publisher checksum") {
+				problems = append(problems, "store-checksum evidence requires an experimental package, the exact release URL, review notes and a no publisher checksum warning")
 			} else {
 				storeChecksum = true
 			}
@@ -282,7 +282,7 @@ func (p Package) validateRelease() []string {
 			}
 		}
 		if !pinned || !p.Release.Immutable {
-			problems = append(problems, "release URL must be a version-pinned GitHub release for the declared repository or a reviewed experimental game publisher download, and be declared immutable")
+			problems = append(problems, "release URL must be a version-pinned GitHub release for the declared repository or a reviewed experimental publisher download, and be declared immutable")
 		}
 		if !sha256Pattern.MatchString(p.Release.SHA256) {
 			problems = append(problems, "release SHA-256 must be 64 lowercase hexadecimal characters")

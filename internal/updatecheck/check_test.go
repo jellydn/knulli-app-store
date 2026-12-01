@@ -42,15 +42,17 @@ func TestReleaseAssessmentStates(t *testing.T) {
 	}
 }
 
-func TestOriginalPublisherGameNeedsManualUpdateReview(t *testing.T) {
-	pkg, err := manifest.Load("../../catalogue/packages/com.akouzoukos.apotris.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	report := (Checker{}).Check(context.Background(), []manifest.Package{pkg}, time.Unix(0, 0))
-	got := report.Packages[0]
-	if got.Status != "manual-source-review" || got.DiscoveredVersion != "" || !strings.Contains(got.Error, "original publisher") {
-		t.Fatalf("publisher download was hidden or treated as a GitHub metadata failure: %#v", got)
+func TestOriginalPublisherDownloadNeedsManualUpdateReview(t *testing.T) {
+	for _, file := range []string{"com.akouzoukos.apotris.json", "com.pokedaisy.pokedaisy.json"} {
+		pkg, err := manifest.Load("../../catalogue/packages/" + file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		report := (Checker{}).Check(context.Background(), []manifest.Package{pkg}, time.Unix(0, 0))
+		got := report.Packages[0]
+		if got.Status != "manual-source-review" || got.DiscoveredVersion != "" || !strings.Contains(got.Error, "original publisher") {
+			t.Fatalf("%s: publisher download was hidden or treated as a GitHub metadata failure: %#v", file, got)
+		}
 	}
 }
 
