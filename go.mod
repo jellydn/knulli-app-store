@@ -3,7 +3,7 @@ module github.com/jellydn/knulli-app-store
 go 1.27
 
 require (
-	github.com/BrandonKowalski/gabagool/v2 v2.26.6
+	github.com/BrandonKowalski/gabagool/v2 v2.31.0
 	github.com/veandco/go-sdl2 v0.4.40
 	golang.org/x/image v0.47.0
 )
